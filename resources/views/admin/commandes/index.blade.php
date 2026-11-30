@@ -35,22 +35,6 @@
                 </div>
             </div>
 
-            <form method="GET" action="{{ route('admin.commandes.index') }}" class="card-body border-bottom d-flex flex-wrap align-items-end gap-3">
-                <div>
-                    <label for="statut" class="form-label mb-1">Filtrer les commandes</label>
-                    <select id="statut" name="statut" class="form-select form-select-sm">
-                        <option value="">Toutes les commandes</option>
-                        @foreach ($statuts as $optionStatut)
-                            <option value="{{ $optionStatut }}" @selected($statut === $optionStatut)>{{ ucfirst(str_replace('_', ' ', $optionStatut)) }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <button type="submit" class="btn btn-dark btn-sm">Filtrer</button>
-                @if ($statut)
-                    <a href="{{ route('admin.commandes.index') }}" class="btn btn-outline-secondary btn-sm">Effacer le filtre</a>
-                @endif
-            </form>
-
             <div class="list-group list-group-flush">
                 @forelse ($commandes as $commande)
                     <div class="list-group-item py-4">
@@ -62,7 +46,7 @@
                                 </div>
                                 <p class="mb-1 text-muted">Client : {{ optional($commande->client?->user)->name ?? 'Client inconnu' }}</p>
                                 <p class="mb-1 text-muted">Date : {{ $commande->date_commande?->format('d/m/Y H:i') ?? '—' }}</p>
-                                <p class="mb-0 text-muted">Montant total : {{ number_format($commande->montant_total, 2, ',', ' ') }} FCFA</p>
+                                <p class="mb-0 text-muted">Montant total : {{ number_format($commande->montant_total, 2, ',', ' ') }} €</p>
                             </div>
 
                             <div class="d-flex flex-column gap-2">

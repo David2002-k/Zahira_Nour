@@ -107,39 +107,211 @@
         <p class="home-section-description">Découvrez des idées cadeaux qui feront sourire ceux que vous aimez.</p>
       </div>
       <div class="row home-products-grid">
-        @forelse ($produits as $produit)
-          <div class="col-sm-6 col-md-4 col-lg-3">
-            <details class="box h-100 home-product-card">
-              <summary aria-label="Afficher la description de {{ $produit->nom }}">
-                <div class="img-box">
-                  @if ($produit->photo)
-                    <img
-                      src="{{ Storage::url($produit->photo) }}"
-                      alt="{{ $produit->nom }}"
-                      loading="lazy"
-                    >
-                  @else
-                    <span class="d-flex align-items-center justify-content-center h-100 text-secondary">Photo à venir</span>
-                  @endif
-                </div>
-                <div class="detail-box">
-                  <h6>{{ $produit->nom }}</h6>
-                  <h6>Prix <span>{{ number_format((float) $produit->prix, 2, ',', ' ') }} FCFA</span></h6>
-                </div>
-              </summary>
-              <p class="home-product-description">
-                {{ \Illuminate\Support\Str::limit($produit->description ?: 'Découvrez ce produit de notre sélection.', 120) }}
-              </p>
-            </details>
+        <div class="col-sm-6 col-md-4 col-lg-3">
+          <div class="box">
+            <a href="{{ route('public.boutique') }}">
+              <div class="img-box">
+                <img src="{{ asset('front-end/images/p1.png') }}" alt="Bague" loading="lazy">
+              </div>
+              <div class="detail-box">
+                <h6>
+                  Bague
+                </h6>
+                <h6>
+                  Prix
+                  <span>
+                    $200
+                  </span>
+                </h6>
+              </div>
+              <div class="new">
+                <span>
+                  Nouveau
+                </span>
+              </div>
+            </a>
           </div>
-        @empty
-          <div class="col-12 text-center">
-            <p class="text-secondary">Notre selection arrive bientôt.</p>
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3">
+          <div class="box">
+            <a href="{{ route('public.boutique') }}">
+              <div class="img-box">
+                <img src="{{ asset('front-end/images/p2.png') }}" alt="Montre" loading="lazy">
+              </div>
+              <div class="detail-box">
+                <h6>
+                  Montre
+                </h6>
+                <h6>
+                  Prix
+                  <span>
+                    $300
+                  </span>
+                </h6>
+              </div>
+              <div class="new">
+                <span>
+                  Nouveau
+                </span>
+              </div>
+            </a>
           </div>
-        @endforelse
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3">
+          <div class="box">
+            <a href="{{ route('public.boutique') }}">
+              <div class="img-box">
+                <img src="{{ asset('front-end/images/p3.png') }}" alt="Peluche" loading="lazy">
+              </div>
+              <div class="detail-box">
+                <h6>
+                  Peluche
+                </h6>
+                <h6>
+                  Prix
+                  <span>
+                    $110
+                  </span>
+                </h6>
+              </div>
+              <div class="new">
+                <span>
+                  Nouveau
+                </span>
+              </div>
+            </a>
+          </div>
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3">
+          <div class="box">
+            <a href="{{ route('public.boutique') }}">
+              <div class="img-box">
+                <img src="{{ asset('front-end/images/p4.png') }}" alt="Bouquet de fleurs" loading="lazy">
+              </div>
+              <div class="detail-box">
+                <h6>
+                  Bouquet de fleurs
+                </h6>
+                <h6>
+                  Prix
+                  <span>
+                    $45
+                  </span>
+                </h6>
+              </div>
+              <div class="new">
+                <span>
+                  Nouveau
+                </span>
+              </div>
+            </a>
+          </div>
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3">
+          <div class="box">
+            <a href="{{ route('public.boutique') }}">
+              <div class="img-box">
+                <img src="{{ asset('front-end/images/p5.png') }}" alt="Peluche" loading="lazy">
+              </div>
+              <div class="detail-box">
+                <h6>
+                  Peluche
+                </h6>
+                <h6>
+                  Prix
+                  <span>
+                    $95
+                  </span>
+                </h6>
+              </div>
+              <div class="new">
+                <span>
+                  Nouveau
+                </span>
+              </div>
+            </a>
+          </div>
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3">
+          <div class="box">
+            <a href="{{ route('public.boutique') }}">
+              <div class="img-box">
+                <img src="{{ asset('front-end/images/p6.png') }}" alt="Bouquet de fleurs" loading="lazy">
+              </div>
+              <div class="detail-box">
+                <h6>
+                  Bouquet de fleurs
+                </h6>
+                <h6>
+                  Prix
+                  <span>
+                    $70
+                  </span>
+                </h6>
+              </div>
+              <div class="new">
+                <span>
+                  Nouveau
+                </span>
+              </div>
+            </a>
+          </div>
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3">
+          <div class="box">
+            <a href="{{ route('public.boutique') }}">
+              <div class="img-box">
+                <img src="{{ asset('front-end/images/p7.png') }}" alt="Montre" loading="lazy">
+              </div>
+              <div class="detail-box">
+                <h6>
+                  Montre
+                </h6>
+                <h6>
+                  Prix
+                  <span>
+                    $400
+                  </span>
+                </h6>
+              </div>
+              <div class="new">
+                <span>
+                  Nouveau
+                </span>
+              </div>
+            </a>
+          </div>
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3">
+          <div class="box">
+            <a href="{{ route('public.boutique') }}">
+              <div class="img-box">
+                <img src="{{ asset('front-end/images/p8.png') }}" alt="Bague" loading="lazy">
+              </div>
+              <div class="detail-box">
+                <h6>
+                  Bague
+                </h6>
+                <h6>
+                  Prix
+                  <span>
+                    $450
+                  </span>
+                </h6>
+              </div>
+              <div class="new">
+                <span>
+                  Nouveau
+                </span>
+              </div>
+            </a>
+          </div>
+        </div>
       </div>
       <div class="btn-box">
-        <a href="{{ route('public.boutique') }}">Voir tous les produits</a>
+        <a href="{{ route('public.boutique') }}">
+          Voir tous les produits
+        </a>
       </div>
     </div>
   </section>

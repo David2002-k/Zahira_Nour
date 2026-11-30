@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
-use App\Models\Produit;
 use App\Http\Controllers\Public\BoutiqueController as PublicBoutiqueController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\TemoignageController as PublicTemoignageController;
@@ -38,16 +37,7 @@ use App\Http\Controllers\Client\PaiementController as ClientPaiementController;
 Routes Public
 */
 Route::get('/', function () {
-    $produits = Produit::query()
-        ->with('categorie')
-        ->where('statut', 'disponible')
-        ->orderByDesc('created_at')
-        ->orderByDesc('id')
-        ->limit(4)
-        ->get();
-
     return view('welcome', [
-        'produits' => $produits,
         'reseauxSociaux' => ReseauSocial::query()->orderBy('nom')->get(),
     ]);
 });

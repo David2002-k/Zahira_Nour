@@ -45,7 +45,7 @@
                                     <span class="badge text-bg-secondary text-uppercase">{{ str_replace('_', ' ', $paiement->statut) }}</span>
                                 </div>
                                 <p class="mb-1 text-muted">Commande : {{ optional($paiement->commande)->numero_commande ?? '?' }}</p>
-                                <p class="mb-1 text-muted">Montant : {{ number_format($paiement->montant_paye, 2, ',', ' ') }} FCFA</p>
+                                <p class="mb-1 text-muted">Montant : {{ number_format($paiement->montant_paye, 2, ',', ' ') }} €</p>
                                 <p class="mb-0 text-muted">Mode : {{ str_replace('_', ' ', $paiement->mode_paiement) }}</p>
                             </div>
                             <a href="{{ route('admin.paiements.show', $paiement) }}" class="btn btn-dark btn-sm align-self-start">Voir</a>
