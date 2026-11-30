@@ -60,6 +60,13 @@
                 </article>
             </div>
             <div class="col-12 col-sm-6 col-lg-3">
+                <a class="stat-card h-100 p-3 d-block text-decoration-none" href="{{ route('admin.commandes.index', ['statut' => 'livree']) }}">
+                    <p class="stat-label mb-2">Commandes termin&eacute;es</p>
+                    <p class="stat-value mb-1">{{ $commandesTerminees }}</p>
+                    <span class="text-secondary small">Voir les commandes livr&eacute;es</span>
+                </a>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
                 <article class="stat-card h-100 p-3">
                     <p class="stat-label mb-2">Témoignages</p>
                     <p class="stat-value mb-1">{{ $temoignagesEnAttente }}</p>
@@ -148,8 +155,8 @@
             </div>
 
             @php
-                $chartValues = [$produitsTotal, $commandesEnAttente, $totalClients];
-                $chartLabels = ['Produits', 'Commandes', 'Clients'];
+                $chartValues = [$produitsTotal, $commandesTerminees, $totalClients];
+                $chartLabels = ['Produits', 'Commandes effectuées', 'Clients'];
                 $chartColors = ['#111111', '#777777', '#c7c7c7'];
                 $chartStep = max(1, (int) ceil(max($chartValues) / 4));
                 $chartMaximum = $chartStep * 4;

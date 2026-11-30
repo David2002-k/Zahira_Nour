@@ -1247,6 +1247,7 @@ html {
 }
 
 .home-products .box {
+  position: relative;
   height: 100%;
   margin: 0;
   padding: 10px;
@@ -1256,6 +1257,49 @@ html {
   background: #fff;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.04);
   transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.home-products .home-product-card > summary {
+  display: block;
+  cursor: pointer;
+  list-style: none;
+}
+
+.home-products .home-product-card > summary::-webkit-details-marker {
+  display: none;
+}
+
+.home-products .home-product-card > summary:focus-visible {
+  outline: 2px solid var(--home-accent);
+  outline-offset: 4px;
+}
+
+.home-products .home-product-description {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  z-index: 1;
+  margin: 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+  color: var(--home-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.home-products .home-product-card:hover .home-product-description,
+.home-products .home-product-card:focus-within .home-product-description,
+.home-products .home-product-card[open] .home-product-description {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
 }
 
 .home-products .box:hover {

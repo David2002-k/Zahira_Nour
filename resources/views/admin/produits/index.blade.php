@@ -99,7 +99,7 @@
                                         <p class="text-muted mb-1">{{ $produit->categorie?->nom ?? 'Sans catégorie' }}</p>
                                         <p class="small text-muted mb-2">{{ Str::limit($produit->description, 120) ?: 'Aucune description' }}</p>
                                         <div class="small text-secondary">
-                                            <span class="me-3">Prix : {{ number_format($produit->prix, 2, ',', ' ') }} €</span>
+                                            <span class="me-3">Prix : {{ number_format($produit->prix, 2, ',', ' ') }} FCFA</span>
                                             <span class="me-3">Stock : {{ $produit->stock }}</span>
                                             <span class="text-uppercase">{{ str_replace('_', ' ', $produit->statut) }}</span>
                                         </div>

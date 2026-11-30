@@ -11,14 +11,22 @@ use Illuminate\View\View;
 
 class CommandeController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $statuts = ['en_attente', 'confirmee', 'en_preparation', 'expediee', 'livree', 'annulee'];
+        $validated = $request->validate([
+            'statut' => ['nullable', Rule::in($statuts)],
+        ]);
+        $statut = $validated['statut'] ?? null;
+
         $commandes = Commande::query()
             ->with('client.user')
+            ->when($statut, fn ($query) => $query->where('statut', $statut))
             ->latest('date_commande')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('admin.commandes.index', compact('commandes'));
+        return view('admin.commandes.index', compact('commandes', 'statut', 'statuts'));
     }
 
     public function show(Commande $commande): View
