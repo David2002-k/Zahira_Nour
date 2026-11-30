@@ -34,6 +34,10 @@ class DashboardController extends Controller
             ->where('statut', 'en_attente')
             ->count();
 
+        $commandesTerminees = Commande::query()
+            ->where('statut', 'livree')
+            ->count();
+
         $produitsEnRupture = Produit::query()
             ->where('stock', 0)
             ->count();
@@ -85,6 +89,7 @@ class DashboardController extends Controller
             'produitsTotal',
             'totalClients',
             'commandesEnAttente',
+            'commandesTerminees',
             'produitsEnRupture',
             'messagesNonLus',
             'temoignagesEnAttente',

@@ -41,7 +41,7 @@
                     </div>
                     <div class="col-md-6">
                         <dt class="text-uppercase small text-secondary">Montant</dt>
-                        <dd class="mb-0">{{ number_format($paiement->montant_paye, 2, ',', ' ') }} €</dd>
+                        <dd class="mb-0">{{ number_format($paiement->montant_paye, 2, ',', ' ') }} FCFA</dd>
                     </div>
                     <div class="col-md-6">
                         <dt class="text-uppercase small text-secondary">Mode</dt>

@@ -58,7 +58,7 @@
                             <div class="col-md-6">
                                 <div class="bg-light p-3 rounded">
                                     <small class="text-muted d-block">Montant</small>
-                                    <strong>{{ number_format($commande->montant_total, 2, ',', ' ') }} €</strong>
+                                    <strong>{{ number_format($commande->montant_total, 2, ',', ' ') }} FCFA</strong>
                                 </div>
                             </div>
                             <div class="col-12">
@@ -77,7 +77,7 @@
                                         <strong>{{ $ligne->produit?->nom ?? 'Produit supprimé' }}</strong>
                                         <div class="small text-muted">Quantité : {{ $ligne->quantite }}</div>
                                     </div>
-                                    <strong>{{ number_format($ligne->sous_total, 2, ',', ' ') }} €</strong>
+                                    <strong>{{ number_format($ligne->sous_total, 2, ',', ' ') }} FCFA</strong>
                                 </div>
                             @empty
                                 <div class="list-group-item text-muted">Aucun produit associé à cette commande.</div>
@@ -114,7 +114,7 @@
                             @foreach ($commande->paiements as $paiement)
                                 <div class="border rounded p-3 mb-3">
                                     <strong>{{ $paiement->reference_paiement }}</strong>
-                                    <div class="small text-muted mt-2">Montant : {{ number_format($paiement->montant_paye, 2, ',', ' ') }} €</div>
+                                    <div class="small text-muted mt-2">Montant : {{ number_format($paiement->montant_paye, 2, ',', ' ') }} FCFA</div>
                                     <div class="small text-muted">Mode : {{ str_replace('_', ' ', $paiement->mode_paiement) }}</div>
                                     <div class="small text-muted">Statut : {{ str_replace('_', ' ', $paiement->statut) }}</div>
                                 </div>
