@@ -235,16 +235,23 @@
             </p>
           </div>
           <div class="col-md-6 col-lg-3">
-            <div class="info_form ">
+            <div class="info_account">
+              @guest
               <h5>
-                Nos nouveautés
+                Prêt à commander ?
               </h5>
-              <form action="#">
-                <input type="email" placeholder="Votre adresse e-mail" aria-label="Votre adresse e-mail">
-                <button>
-                  S’inscrire
-                </button>
-              </form>
+              <p>Créez un compte pour commander. Vous en avez déjà un ? Connectez-vous.</p>
+              <div class="d-flex flex-column align-items-start">
+                <a class="home-footer-register-link btn btn-light btn-sm mb-2" href="{{ route('register') }}">Créer un compte</a>
+                <a class="home-footer-login-link btn btn-outline-light btn-sm" href="{{ route('login') }}">Se connecter</a>
+              </div>
+              @else
+              <h5>
+                Votre espace
+              </h5>
+              <p>Retrouvez vos informations et vos commandes depuis votre espace.</p>
+              <a class="home-footer-account-link btn btn-light btn-sm" href="{{ route(Auth::user()->dashboardRouteName()) }}">Accéder à mon espace</a>
+              @endguest
             </div>
           </div>
           <div class="col-md-6 col-lg-3">

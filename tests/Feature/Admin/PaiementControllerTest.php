@@ -83,6 +83,79 @@ class PaiementControllerTest extends TestCase
         $this->assertDatabaseCount('paiements', 0);
     }
 
+    public function test_admin_payment_list_displays_customer_full_name(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $commande = $this->createCommande(clientAttributes: [
+            'prenom' => 'Aminata',
+            'nom' => 'Diallo',
+        ]);
+        $commande->paiements()->create([
+            'reference_paiement' => 'PAY-CLIENT-001',
+            'montant_paye' => $commande->montant_total,
+            'mode_paiement' => 'especes',
+            'date_paiement' => now(),
+            'statut' => 'confirme',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.paiements.index'));
+
+        $response
+            ->assertOk()
+            ->assertSee('Aminata Diallo')
+            ->assertDontSee('Client inconnu');
+    }
+
+    public function test_admin_payment_details_display_customer_and_validator_full_names(): void
+    {
+        $adminUser = User::factory()->create([
+            'role' => 'admin',
+            'prenom' => 'Mariam',
+            'nom' => 'Admin',
+        ]);
+        $admin = Admin::create(['user_id' => $adminUser->getKey()]);
+        $commande = $this->createCommande(clientAttributes: [
+            'prenom' => 'Aminata',
+            'nom' => 'Diallo',
+        ]);
+        $paiement = $commande->paiements()->create([
+            'admin_id' => $admin->getKey(),
+            'reference_paiement' => 'PAY-NAMES-001',
+            'montant_paye' => $commande->montant_total,
+            'mode_paiement' => 'especes',
+            'date_paiement' => now(),
+            'statut' => 'confirme',
+        ]);
+
+        $response = $this->actingAs($adminUser)->get(route('admin.paiements.show', $paiement));
+
+        $response
+            ->assertOk()
+            ->assertSee('Aminata Diallo')
+            ->assertSee('Validé par')
+            ->assertSee('Mariam Admin')
+            ->assertDontSee('Client inconnu');
+    }
+
+    public function test_admin_payment_details_explain_when_validator_is_missing(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $commande = $this->createCommande();
+        $paiement = $commande->paiements()->create([
+            'reference_paiement' => 'PAY-NO-ADMIN-001',
+            'montant_paye' => $commande->montant_total,
+            'mode_paiement' => 'especes',
+            'date_paiement' => now(),
+            'statut' => 'confirme',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.paiements.show', $paiement));
+
+        $response
+            ->assertOk()
+            ->assertSee('Non renseigné');
+    }
+
     private function registerControllerRoutes(): void
     {
         Route::post('/_test/admin/commandes/{commande}/paiement', [PaiementController::class, 'store'])
@@ -95,11 +168,12 @@ class PaiementControllerTest extends TestCase
 
     /**
      * @param  array<string, mixed>  $attributes
+     * @param  array<string, mixed>  $clientAttributes
      */
-    private function createCommande(array $attributes = []): Commande
+    private function createCommande(array $attributes = [], array $clientAttributes = []): Commande
     {
         $client = Client::create([
-            'user_id' => User::factory()->create()->getKey(),
+            'user_id' => User::factory()->create($clientAttributes)->getKey(),
         ]);
 
         return $client->commandes()->create(array_merge([

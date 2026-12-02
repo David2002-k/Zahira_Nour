@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use App\Models\Categorie;
 use App\Models\Produit;
+use App\Models\User;
 use Tests\TestCase;
 
 class BoutiqueControllerTest extends TestCase
@@ -43,7 +44,22 @@ class BoutiqueControllerTest extends TestCase
             ->assertSee('Bague dorée')
             ->assertSee('Bijoux')
             ->assertDontSee('Produit indisponible')
-            ->assertDontSee('Ajouter au panier');
+            ->assertDontSee('Ajouter au panier')
+            ->assertSee('Ce catalogue public permet de consulter les produits, pas de passer commande.')
+            ->assertSee('class="public-order-register btn btn-dark" href="'.route('register').'"', false)
+            ->assertSee('class="public-order-login btn btn-outline-dark" href="'.route('login').'"', false);
+    }
+
+    public function test_authenticated_client_can_continue_to_the_ordering_catalogue(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'client',
+        ]);
+
+        $response = $this->actingAs($user)->get(route('public.boutique'));
+
+        $response->assertOk()
+            ->assertSee('class="public-order-client-shop btn btn-dark" href="'.route('client.boutique.index').'"', false);
     }
 
     public function test_homepage_product_links_open_the_public_boutique(): void

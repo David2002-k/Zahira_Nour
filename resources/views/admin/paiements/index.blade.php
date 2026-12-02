@@ -38,6 +38,10 @@
             <div class="list-group list-group-flush">
                 @forelse ($paiements as $paiement)
                     <div class="list-group-item py-4">
+                        @php
+                            $utilisateurClient = $paiement->commande?->client?->user;
+                            $nomClient = trim(($utilisateurClient?->prenom ?? '').' '.($utilisateurClient?->nom ?? ''));
+                        @endphp
                         <div class="d-flex justify-content-between flex-column flex-lg-row gap-3">
                             <div>
                                 <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
@@ -45,6 +49,7 @@
                                     <span class="badge text-bg-secondary text-uppercase">{{ str_replace('_', ' ', $paiement->statut) }}</span>
                                 </div>
                                 <p class="mb-1 text-muted">Commande : {{ optional($paiement->commande)->numero_commande ?? '?' }}</p>
+                                <p class="mb-1 text-muted">Client : {{ $nomClient !== '' ? $nomClient : 'Client inconnu' }}</p>
                                 <p class="mb-1 text-muted">Montant : {{ number_format($paiement->montant_paye, 2, ',', ' ') }} FCFA</p>
                                 <p class="mb-0 text-muted">Mode : {{ str_replace('_', ' ', $paiement->mode_paiement) }}</p>
                             </div>

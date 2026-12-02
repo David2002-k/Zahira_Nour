@@ -53,7 +53,7 @@ class RegisteredUserController extends Controller
                     $country = $phoneCountries[$request->input('telephone_country', 'BF')] ?? null;
                     $digits = preg_replace('/\\D+/', '', $value);
                     $nationalPrefix = $country['national_prefix'] ?? null;
-                    $number = $nationalPrefix && str_starts_with($digits, $nationalPrefix)
+                    $number = $nationalPrefix !== null && $nationalPrefix !== '' && str_starts_with($digits, $nationalPrefix)
                         ? substr($digits, strlen($nationalPrefix))
                         : $digits;
                     $length = strlen($number);
@@ -103,7 +103,7 @@ class RegisteredUserController extends Controller
                 $nationalNumber = preg_replace('/\\D+/', '', $validated['telephone']);
                 $nationalPrefix = $country['national_prefix'] ?? null;
 
-                if ($nationalPrefix && str_starts_with($nationalNumber, $nationalPrefix)) {
+                if ($nationalPrefix !== null && $nationalPrefix !== '' && str_starts_with($nationalNumber, $nationalPrefix)) {
                     $nationalNumber = substr($nationalNumber, strlen($nationalPrefix));
                 }
 

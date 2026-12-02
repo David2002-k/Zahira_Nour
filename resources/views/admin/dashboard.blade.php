@@ -316,7 +316,7 @@
                             <p class="eyebrow mb-2">Encaissements</p>
                             <h2 id="payments-chart-title" class="h4 mb-2">Revenus des paiements confirmés</h2>
                             <p class="text-secondary mb-0">
-                                {{ $periodePaiements === 'semaine' ? '7 derniers jours' : 'Mois en cours' }}
+                                {{ $libellePeriodePaiements }}
                                 — Total : {{ number_format($totalPaiementsPeriode, 2, ',', ' ') }} FCFA
                             </p>
                         </div>
@@ -334,6 +334,20 @@
                                 @if ($periodePaiements === 'mois') aria-current="page" @endif
                             >
                                 Mois en cours
+                            </a>
+                            <a
+                                href="{{ route('admin.dashboard', ['periode' => 'annee']) }}"
+                                class="btn {{ $periodePaiements === 'annee' ? 'btn-dark' : 'btn-outline-dark' }}"
+                                @if ($periodePaiements === 'annee') aria-current="page" @endif
+                            >
+                                Année en cours
+                            </a>
+                            <a
+                                href="{{ route('admin.dashboard', ['periode' => '12_mois']) }}"
+                                class="btn {{ $periodePaiements === '12_mois' ? 'btn-dark' : 'btn-outline-dark' }}"
+                                @if ($periodePaiements === '12_mois') aria-current="page" @endif
+                            >
+                                12 derniers mois
                             </a>
                         </nav>
                     </div>
@@ -379,7 +393,7 @@
                             @php
                                 $x = 60 + ($index * (640 / $dernierIndexCourbePaiements));
                                 $y = 248 - (($point['montant'] / $maximumCourbePaiements) * 220);
-                                $afficherLabel = $periodePaiements === 'semaine'
+                                $afficherLabel = in_array($periodePaiements, ['semaine', 'annee', '12_mois'], true)
                                     || $loop->first
                                     || $loop->last
                                     || $index % 7 === 0;

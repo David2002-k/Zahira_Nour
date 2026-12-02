@@ -54,13 +54,17 @@
             <div class="list-group list-group-flush">
                 @forelse ($commandes as $commande)
                     <div class="list-group-item py-4">
+                        @php
+                            $utilisateurClient = $commande->client?->user;
+                            $nomClient = trim(($utilisateurClient?->prenom ?? '').' '.($utilisateurClient?->nom ?? ''));
+                        @endphp
                         <div class="d-flex gap-3 justify-content-between flex-column flex-lg-row">
                             <div>
                                 <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
                                     <h5 class="mb-0">{{ $commande->numero_commande }}</h5>
                                     <span class="badge text-bg-secondary text-uppercase">{{ str_replace('_', ' ', $commande->statut) }}</span>
                                 </div>
-                                <p class="mb-1 text-muted">Client : {{ optional($commande->client?->user)->name ?? 'Client inconnu' }}</p>
+                                <p class="mb-1 text-muted">Client : {{ $nomClient !== '' ? $nomClient : 'Client inconnu' }}</p>
                                 <p class="mb-1 text-muted">Date : {{ $commande->date_commande?->format('d/m/Y H:i') ?? '—' }}</p>
                                 <p class="mb-0 text-muted">Montant total : {{ number_format($commande->montant_total, 2, ',', ' ') }} FCFA</p>
                             </div>

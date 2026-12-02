@@ -6,15 +6,17 @@
 @section('content')
     <main class="container py-5">
         <section class="mx-auto" style="max-width: 760px" aria-labelledby="contact-title">
-            <p class="small text-uppercase fw-semibold text-secondary mb-2">Nous sommes à votre écoute</p>
-            <h1 id="contact-title" class="display-5 fw-semibold mb-3">Contactez-nous</h1>
-            <p class="lead text-secondary mb-4">Une question ? Envoyez-nous un message et nous vous répondrons dès que possible.</p>
+            <div class="public-page-intro mb-4">
+                <p class="public-page-eyebrow mb-2">À votre écoute</p>
+                <h1 id="contact-title" class="display-5 fw-semibold mb-3">Contactez-nous</h1>
+                <p class="lead text-secondary mb-0">Une question ? Envoyez-nous un message et nous vous répondrons dès que possible.</p>
+            </div>
 
             @if (session('success'))
                 <div class="alert alert-success" role="status">{{ session('success') }}</div>
             @endif
 
-            <form method="POST" action="{{ route('public.contact.store') }}" class="card border-0 shadow-sm">
+            <form method="POST" action="{{ route('public.contact.store') }}" class="card public-contact-card border-0 shadow-sm">
                 @csrf
                 <div class="card-body p-4 p-md-5">
                     <div class="row g-3">

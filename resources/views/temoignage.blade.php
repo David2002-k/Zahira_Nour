@@ -6,10 +6,10 @@
 @section('content')
     <main class="container py-5">
         <section aria-labelledby="testimonials-title">
-            <div class="mb-4">
-                <p class="small text-uppercase fw-semibold text-secondary mb-2">Vos mots comptent</p>
+            <div class="public-page-intro mb-4">
+                <p class="public-page-eyebrow mb-2">Vos mots comptent</p>
                 <h1 id="testimonials-title" class="display-5 fw-semibold mb-2">Témoignages de nos clients</h1>
-                <p class="lead text-secondary mb-0">Découvrez les retours partagés par notre clientèle.</p>
+                <p class="lead text-secondary mb-0">Découvrez les retours partagés par les clients dont le témoignage a été publié.</p>
             </div>
 
             @if ($temoignages->isEmpty())
@@ -23,7 +23,7 @@
                 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
                     @foreach ($temoignages as $temoignage)
                         <div class="col">
-                            <figure class="card h-100 border-0 shadow-sm">
+                            <figure class="card public-testimonial-card h-100 border-0 shadow-sm">
                                 <blockquote class="card-body mb-0">
                                     <p class="mb-4">« {{ $temoignage->contenu }} »</p>
                                     <figcaption class="small text-secondary">

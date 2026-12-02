@@ -19,11 +19,17 @@ class DashboardController extends Controller
     public function index(Request $request): View
     {
         $validated = $request->validate([
-            'periode' => ['nullable', Rule::in(['semaine', 'mois'])],
+            'periode' => ['nullable', Rule::in(['semaine', 'mois', 'annee', '12_mois'])],
         ], [
             'periode.in' => 'La période sélectionnée est invalide.',
         ]);
         $periodePaiements = $validated['periode'] ?? 'semaine';
+        $libellePeriodePaiements = match ($periodePaiements) {
+            'semaine' => '7 derniers jours',
+            'mois' => 'Mois en cours',
+            'annee' => 'Année en cours',
+            '12_mois' => '12 derniers mois',
+        };
 
         $produitsTotal = Produit::query()->count();
         $totalClients = User::query()
@@ -55,9 +61,13 @@ class DashboardController extends Controller
             ->sum('montant_paye');
 
         $dateFinPaiements = now();
-        $dateDebutPaiements = $periodePaiements === 'semaine'
-            ? $dateFinPaiements->copy()->startOfDay()->subDays(6)
-            : $dateFinPaiements->copy()->startOfMonth()->startOfDay();
+        $dateDebutPaiements = match ($periodePaiements) {
+            'semaine' => $dateFinPaiements->copy()->startOfDay()->subDays(6),
+            'mois' => $dateFinPaiements->copy()->startOfMonth()->startOfDay(),
+            'annee' => $dateFinPaiements->copy()->startOfYear()->startOfDay(),
+            '12_mois' => $dateFinPaiements->copy()->startOfMonth()->subMonths(11)->startOfDay(),
+        };
+        $courbeParMois = in_array($periodePaiements, ['annee', '12_mois'], true);
 
         $montantsParJour = Paiement::query()
             ->where('statut', 'confirme')
@@ -66,14 +76,32 @@ class DashboardController extends Controller
             ->groupByRaw('DATE(date_paiement)')
             ->pluck('montant_total', 'jour');
 
-        $courbePaiements = [];
+        $montantsParMois = [];
 
-        foreach (CarbonPeriod::create($dateDebutPaiements, '1 day', $dateFinPaiements) as $date) {
-            $dateJour = $date->toDateString();
+        if ($courbeParMois) {
+            foreach ($montantsParJour as $jour => $montant) {
+                $mois = substr((string) $jour, 0, 7);
+                $montantsParMois[$mois] = ($montantsParMois[$mois] ?? 0) + (float) $montant;
+            }
+        }
+
+        $courbePaiements = [];
+        $dateDebutCourbe = $courbeParMois
+            ? $dateDebutPaiements->copy()->startOfMonth()
+            : $dateDebutPaiements->copy()->startOfDay();
+        $dateFinCourbe = $courbeParMois
+            ? $dateFinPaiements->copy()->startOfMonth()
+            : $dateFinPaiements->copy()->startOfDay();
+        $pasCourbe = $courbeParMois ? '1 month' : '1 day';
+
+        foreach (CarbonPeriod::create($dateDebutCourbe, $pasCourbe, $dateFinCourbe) as $date) {
+            $datePoint = $courbeParMois ? $date->format('Y-m') : $date->toDateString();
             $courbePaiements[] = [
-                'date' => $dateJour,
-                'label' => $date->format('d/m'),
-                'montant' => (float) ($montantsParJour[$dateJour] ?? 0),
+                'date' => $datePoint,
+                'label' => $date->format($courbeParMois ? 'm/Y' : 'd/m'),
+                'montant' => (float) ($courbeParMois
+                    ? ($montantsParMois[$datePoint] ?? 0)
+                    : ($montantsParJour[$datePoint] ?? 0)),
             ];
         }
 
@@ -95,6 +123,7 @@ class DashboardController extends Controller
             'temoignagesEnAttente',
             'montantPaye',
             'periodePaiements',
+            'libellePeriodePaiements',
             'courbePaiements',
             'totalPaiementsPeriode',
             'dernieresCommandes',

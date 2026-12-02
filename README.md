@@ -1,69 +1,356 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Zahira-Nour
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Zahira-Nour est une application web de vente en ligne construite avec Laravel. Elle comprend une interface publique, un espace client et une interface d'administration.
 
-## About Laravel
+| Composant | Technologie |
+|---|---|
+| Framework | Laravel 13 |
+| Langage côté serveur | PHP 8.4 |
+| Base de données | MySQL 8.4 |
+| Environnement de développement | Docker Compose |
+| Gestion des dépendances PHP | Composer |
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Le projet comprend notamment un catalogue de produits, la gestion des commandes, des paiements, des messages et des témoignages.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Prérequis
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- [Git](https://git-scm.com/downloads)
+- Docker :
+  - **Windows** : [Docker Desktop](https://www.docker.com/products/docker-desktop/) ; [instructions d'installation](https://docs.docker.com/desktop/setup/install/windows-install/). Docker Desktop utilise WSL 2 sur les configurations compatibles ; consultez [installer WSL](https://learn.microsoft.com/windows/wsl/install) si nécessaire. Démarrez Docker Desktop avant d'utiliser le projet.
+  - **macOS** : [Docker Desktop](https://www.docker.com/products/docker-desktop/) ; [instructions d'installation](https://docs.docker.com/desktop/setup/install/mac-install/).
+  - **Linux** : [Docker Engine](https://docs.docker.com/engine/install/) et le [plugin Docker Compose](https://docs.docker.com/compose/install/linux/).
+- Un navigateur web récent.
 
-## Learning Laravel
+Vérifiez que Docker est démarré, puis contrôlez les versions installées :
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+docker --version
+docker compose version
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Les mêmes commandes fonctionnent dans un terminal Linux ou macOS.
 
-## Contributing
+## Récupérer le projet
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+L'adresse vérifiée du dépôt GitHub est `David2002-k/Zahira_Nour` (avec un underscore) :
 
-## Code of Conduct
+```powershell
+git clone https://github.com/David2002-k/Zahira_Nour.git
+Set-Location Zahira_Nour
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Sous Linux ou macOS :
 
-## Security Vulnerabilities
+```sh
+git clone https://github.com/David2002-k/Zahira_Nour.git
+cd Zahira_Nour
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Le fichier Compose du dépôt s'appelle `compose.yaml`. Docker Compose le détecte automatiquement avec les commandes `docker compose` présentées ci-dessous.
 
-## License
+## Configurer l'environnement
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Créez le fichier local `.env` à partir du modèle :
 
-## Développement avec Docker
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
 
-L'application est construite dans l'image Docker pour éviter les lectures lentes depuis le dossier Windows partagé. Les sources modifiées sont synchronisées dans le conteneur avec Docker Compose Watch.
+Sous Linux ou macOS :
 
-```bash
+```sh
+cp .env.example .env
+${EDITOR:-nano} .env
+```
+
+Dans `.env`, configurez les valeurs locales suivantes. Remplacez les exemples de mots de passe par des valeurs fortes propres à votre environnement ; ne les publiez pas.
+
+```dotenv
+APP_NAME="Zahira-Nour"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost:8000
+APP_KEY=
+
+DB_CONNECTION=mysql
+DB_HOST=db
+DB_PORT=3306
+DB_DATABASE=zahira_nour_db
+DB_USERNAME=zahira_user
+DB_PASSWORD=remplacer_par_un_mot_de_passe_local
+DB_ROOT_PASSWORD=remplacer_par_un_mot_de_passe_root_local
+
+SESSION_DRIVER=file
+```
+
+| Variable | Rôle et valeur locale recommandée |
+|---|---|
+| `APP_NAME` | Nom de l'application, par exemple `Zahira-Nour`. |
+| `APP_ENV` | Utilisez `local` pour le développement. |
+| `APP_DEBUG` | `true` uniquement en local ; toujours `false` en production. |
+| `APP_URL` | Adresse locale de l'application, `http://localhost:8000`. |
+| `APP_KEY` | Clé Laravel à générer après le démarrage des conteneurs ; voir [Initialiser Laravel](#initialiser-laravel). |
+| `DB_CONNECTION` | `mysql`. |
+| `DB_HOST` | `db`, nom du service MySQL dans le réseau Docker. N'utilisez pas `localhost` depuis le conteneur `app`. |
+| `DB_PORT` | `3306` entre les conteneurs. Le port exposé sur l'hôte est `3308`. |
+| `DB_DATABASE` | `zahira_nour_db`, conformément à `compose.yaml`. |
+| `DB_USERNAME` | `zahira_user`, conformément à `compose.yaml`. |
+| `DB_PASSWORD` | Mot de passe local utilisé par l'application et le service MySQL. |
+| `DB_ROOT_PASSWORD` | Mot de passe root local utilisé à l'initialisation du service MySQL. |
+| `SESSION_DRIVER` | Utilisez `file` pour cette configuration : le dépôt ne contient pas de migration créant la table `sessions`. |
+
+Compose transmet les variables de `.env` aux conteneurs et définit aussi les paramètres de connexion MySQL de l'application. Les identifiants doivent rester cohérents avec ceux utilisés par le service `db`. `DB_ROOT_PASSWORD` sert à Compose/MySQL, pas à la connexion normale de Laravel.
+
+Le fichier `.env` est local et ne doit pas être ajouté à Git. Le volume MySQL conserve les données et les comptes après l'arrêt des conteneurs : modifier les mots de passe dans `.env` ne modifie pas automatiquement les identifiants d'une base déjà initialisée.
+
+## Construire et démarrer Docker
+
+Depuis la racine du projet, construisez l'image et démarrez les conteneurs :
+
+```powershell
 docker compose up -d --build
+```
+
+Les services définis dans `compose.yaml` sont :
+
+| Service | Rôle |
+|---|---|
+| `app` | Application Laravel et serveur HTTP, accessible sur le port `8000`. L'image inclut PHP, Composer et Node.js. |
+| `db` | Base de données MySQL 8.4. Le port `3306` est exposé sur l'hôte en `127.0.0.1:3308`. Les données sont conservées dans le volume `zahira_mysql_data`. |
+| `phpmyadmin` | Interface d'administration de MySQL, accessible sur le port `8081`. Elle se connecte au service `db` sur le réseau Docker. |
+
+Vérifiez l'état des services :
+
+```powershell
+docker compose ps
+```
+
+Consultez les journaux :
+
+```powershell
+docker compose logs -f
+```
+
+Pour suivre uniquement les journaux de l'application et de MySQL :
+
+```powershell
+docker compose logs -f app db
+```
+
+## Initialiser Laravel
+
+Exécutez les commandes Artisan depuis le conteneur `app`.
+
+### Générer et enregistrer la clé Laravel
+
+Le fichier `.env` de l'hôte est utilisé par Compose pour transmettre les variables, mais il n'est pas monté dans le conteneur. La commande `key:generate` sans option ne peut donc pas enregistrer durablement la clé dans le `.env` de l'hôte.
+
+Après le démarrage des conteneurs, générez une clé et affichez-la :
+
+```powershell
+docker compose exec app php artisan key:generate --show
+```
+
+Copiez la valeur affichée dans le fichier `.env` de l'hôte, après `APP_KEY=`, puis recréez le conteneur `app` pour qu'il recharge la valeur :
+
+```powershell
+docker compose up -d --force-recreate app
+```
+
+### Installer les dépendances JavaScript et compiler les ressources
+
+Le Dockerfile installe Node.js, mais ne lance pas l'installation npm ni la compilation Vite. Effectuez-les dans le conteneur :
+
+```powershell
+docker compose exec app npm install --ignore-scripts
+docker compose exec app npm run build
+```
+
+Il n'est pas nécessaire d'installer Node.js sur l'hôte. Après une modification de dépendances JavaScript, relancez `npm install` ; après une modification des ressources front-end, relancez `npm run build`.
+
+### Appliquer les migrations et les données de test
+
+Appliquez le schéma de la base :
+
+```powershell
+docker compose exec app php artisan migrate
+```
+
+Un `DatabaseSeeder` est présent. Sur une base neuve, il est possible d'appliquer les migrations et de créer les données de test en une commande :
+
+```powershell
+docker compose exec app php artisan migrate --seed
+```
+
+Le seeder crée un utilisateur client de développement `test@example.com` avec le mot de passe `password`. Ces identifiants sont réservés au développement local. Aucun compte administrateur n'est créé par le seeder. N'utilisez pas ces données en production. Le seeder utilise une adresse fixe ; évitez de le relancer sur une base où cette adresse existe déjà.
+
+Le lien `public/storage` est créé lors de la construction de l'image par le Dockerfile. Si ce lien est absent, recréez-le avec :
+
+```powershell
+docker compose exec app php artisan storage:link
+```
+
+Le Dockerfile exécute déjà `composer install` pendant la construction de l'image. Si les dépendances PHP changent, reconstruisez l'image plutôt que de compter sur une installation effectuée dans un conteneur éphémère :
+
+```powershell
+docker compose up -d --build app
+```
+
+## Accéder à l'application
+
+| Outil | Adresse |
+|---|---|
+| Application Laravel | [http://localhost:8000](http://localhost:8000) |
+| phpMyAdmin | [http://localhost:8081](http://localhost:8081) |
+
+Dans phpMyAdmin, le serveur MySQL est `db`. Connectez-vous avec l'utilisateur `zahira_user` et le mot de passe défini par `DB_PASSWORD`. Pour les opérations locales nécessitant les privilèges root, utilisez `root` avec `DB_ROOT_PASSWORD`. Ne réutilisez pas ces comptes en production.
+
+Le port hôte `3308` peut également être utilisé par un outil SQL exécuté directement sur votre ordinateur ; à l'intérieur du réseau Docker, l'application utilise toujours `db:3306`.
+
+## Gestion quotidienne
+
+Démarrer des conteneurs déjà créés :
+
+```powershell
+docker compose start
+```
+
+Arrêter les conteneurs sans les supprimer :
+
+```powershell
+docker compose stop
+```
+
+Redémarrer les conteneurs :
+
+```powershell
+docker compose restart
+```
+
+Arrêter et supprimer les conteneurs et le réseau, tout en conservant le volume de données :
+
+```powershell
+docker compose down
+```
+
+Supprimer également les volumes :
+
+```powershell
+docker compose down -v
+```
+
+> **Attention :** `docker compose down -v` supprime le volume MySQL `zahira_mysql_data` et peut entraîner la perte définitive de la base locale. Sauvegardez les données avant de l'utiliser.
+
+Pour synchroniser les modifications du projet en mode développement, Compose Watch est également configuré :
+
+```powershell
 docker compose watch
 ```
 
-Laissez `docker compose watch` actif pendant le développement. Après une modification CSS ou JavaScript, lancez `npm run build` sur l'hôte ; les fichiers compilés seront synchronisés dans le conteneur.
+Laissez cette commande active dans un terminal. Après une modification des ressources JavaScript ou CSS, reconstruisez-les dans le conteneur avec `docker compose exec app npm run build`.
+
+## Commandes Laravel utiles
+
+Les commandes Artisan doivent être exécutées dans le conteneur `app` :
+
+```powershell
+# État des migrations
+docker compose exec app php artisan migrate:status
+
+# Exécuter les migrations
+docker compose exec app php artisan migrate
+
+# Vider les caches Laravel
+docker compose exec app php artisan optimize:clear
+
+# Consulter les routes
+docker compose exec app php artisan route:list
+
+# Ouvrir Tinker
+docker compose exec app php artisan tinker
+
+# Consulter le fichier de journal Laravel
+docker compose exec app sh -lc "tail -f storage/logs/laravel.log"
+```
+
+Les journaux Docker restent accessibles avec `docker compose logs -f app`.
+
+## Architecture Docker
+
+```text
+Utilisateur
+    |
+    v
+Navigateur -- http://localhost:8000 --> app (Laravel)
+                                          |
+                                          | db:3306
+                                          v
+                                      db (MySQL 8.4)
+
+Administrateur -- http://localhost:8081 --> phpMyAdmin
+                                               |
+                                               +----> db (MySQL 8.4)
+
+Outil SQL sur l'hôte -- 127.0.0.1:3308 --------> db:3306
+```
+
+phpMyAdmin fournit une interface web pour administrer la base ; il ne remplace pas le serveur MySQL, qui est le service `db`.
+
+## Résolution des problèmes courants
+
+### Docker Desktop ou le moteur Docker n'est pas démarré
+
+Démarrez Docker Desktop sous Windows ou macOS, ou le service Docker sous Linux, puis vérifiez la connexion :
+
+```powershell
+docker info
+docker compose ps
+```
+
+### Un port est déjà utilisé
+
+Les ports hôte utilisés par défaut sont `8000` (application), `8081` (phpMyAdmin) et `3308` (MySQL). Si l'un d'eux est occupé, modifiez uniquement la partie gauche du mappage de port correspondant dans `compose.yaml`, puis relancez `docker compose up -d`. Par exemple, utilisez `8001` pour l'application ou `8082` pour phpMyAdmin et adaptez l'adresse d'accès. Le port interne MySQL reste `3306` ; l'application doit toujours utiliser `DB_HOST=db` et `DB_PORT=3306`.
+
+### Laravel ne se connecte pas à MySQL
+
+Vérifiez que `db` est démarré et sain avec `docker compose ps`, puis consultez `docker compose logs db`. Dans le conteneur Laravel, l'hôte doit être `db` et le port `3306`, pas `localhost` ni le port hôte `3308`. Vérifiez aussi que `DB_PASSWORD` correspond au mot de passe initialisé pour la base. Pour un volume déjà initialisé, changer les variables de `.env` ne change pas les mots de passe MySQL existants.
+
+### MySQL ne devient pas « healthy »
+
+Consultez les journaux avec `docker compose logs db`. Vérifiez que `DB_PASSWORD` et `DB_ROOT_PASSWORD` sont définis et non vides dans `.env`. Si le volume `zahira_mysql_data` contient déjà une base, MySQL ne réinitialise pas ses comptes à partir des nouvelles variables d'environnement. Ne supprimez pas le volume avant d'avoir sauvegardé les données.
+
+### Le fichier `.env` est absent
+
+À la racine du dépôt, recréez-le avec `Copy-Item .env.example .env` sous PowerShell ou `cp .env.example .env` sous Linux/macOS, puis renseignez les variables Docker décrites dans [Configurer l'environnement](#configurer-lenvironnement).
+
+### L'application signale que `APP_KEY` est manquante
+
+Exécutez `docker compose exec app php artisan key:generate --show`, copiez la valeur retournée dans `APP_KEY=` du `.env` de l'hôte, puis lancez `docker compose up -d --force-recreate app`.
+
+### Erreur de permissions sur `storage` ou `bootstrap/cache`
+
+Sur Linux, vérifiez les droits des dossiers montés. Pour corriger les permissions d'écriture dans l'environnement de développement :
+
+```powershell
+docker compose exec --user root app sh -lc "chmod -R ug+rwX storage bootstrap/cache"
+```
+
+Évitez `chmod 777`. Sous Windows ou macOS, vérifiez également les permissions d'accès aux fichiers accordées à Docker Desktop.
+
+### Une migration a déjà été exécutée
+
+Consultez l'état avec `docker compose exec app php artisan migrate:status`. Si Laravel indique qu'il n'y a rien à migrer, le schéma est à jour. N'utilisez pas `migrate:fresh` sur une base contenant des données à conserver : cette commande supprime les tables.
+
+### L'application est inaccessible ou affiche une erreur Vite
+
+Vérifiez `docker compose ps` et consultez `docker compose logs -f app`. Confirmez que les conteneurs sont démarrés, que le port `8000` est disponible, que `APP_KEY` est renseignée et que les migrations ont été exécutées. Si l'erreur mentionne le manifeste Vite, lancez `docker compose exec app npm install --ignore-scripts`, puis `docker compose exec app npm run build`.
+
+## Sécurité et bonnes pratiques
+
+- Ne publiez jamais le fichier `.env` ni de véritables mots de passe.
+- N'utilisez jamais `APP_DEBUG=true` en production.
+- Ne supprimez pas les volumes Docker contenant des données sans sauvegarde vérifiée.
+- N'utilisez pas les comptes ou données de test de développement en production.
+- Le seeder ne crée aucun compte administrateur ; ne supposez pas l'existence d'identifiants administrateur par défaut.
+- Utilisez des secrets distincts et robustes pour chaque environnement.

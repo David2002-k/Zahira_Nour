@@ -71,6 +71,49 @@ class AdminControllerTest extends TestCase
             ->assertSee('750,00 FCFA');
     }
 
+    public function test_yearly_payment_chart_groups_confirmed_payments_by_month(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-14 12:00:00'));
+        $this->createPayment(500, Carbon::parse('2026-02-05 12:00:00'));
+        $this->createPayment(250, Carbon::parse('2026-11-12 12:00:00'));
+        $this->createPayment(2000, Carbon::parse('2025-12-15 12:00:00'));
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin)->get(route('admin.dashboard', ['periode' => 'annee']));
+
+        $response
+            ->assertOk()
+            ->assertViewHas('periodePaiements', 'annee')
+            ->assertViewHas('totalPaiementsPeriode', 750.0)
+            ->assertViewHas('courbePaiements', fn (array $points): bool => count($points) === 11
+                && $points[1]['date'] === '2026-02'
+                && $points[1]['montant'] === 500.0
+                && $points[10]['montant'] === 250.0)
+            ->assertSee('Année en cours');
+    }
+
+    public function test_rolling_year_payment_chart_contains_twelve_months(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-14 12:00:00'));
+        $this->createPayment(100, Carbon::parse('2025-12-01 12:00:00'));
+        $this->createPayment(200, Carbon::parse('2026-11-12 12:00:00'));
+        $this->createPayment(600, Carbon::parse('2025-11-30 12:00:00'));
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin)->get(route('admin.dashboard', ['periode' => '12_mois']));
+
+        $response
+            ->assertOk()
+            ->assertViewHas('periodePaiements', '12_mois')
+            ->assertViewHas('totalPaiementsPeriode', 300.0)
+            ->assertViewHas('courbePaiements', fn (array $points): bool => count($points) === 12
+                && $points[0]['date'] === '2025-12'
+                && $points[0]['montant'] === 100.0
+                && $points[11]['date'] === '2026-11'
+                && $points[11]['montant'] === 200.0)
+            ->assertSee('12 derniers mois');
+    }
+
     public function test_invalid_payment_chart_period_is_rejected(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
@@ -78,7 +121,7 @@ class AdminControllerTest extends TestCase
         $response = $this
             ->actingAs($admin)
             ->from(route('admin.dashboard'))
-            ->get(route('admin.dashboard', ['periode' => 'annee']));
+            ->get(route('admin.dashboard', ['periode' => 'personnalisee']));
 
         $response
             ->assertRedirect(route('admin.dashboard'))

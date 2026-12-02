@@ -18,11 +18,11 @@
             </a>
 
             <div class="d-flex flex-wrap gap-3">
-                <a class="link-dark text-decoration-none" href="{{ url('/') }}">Accueil</a>
-                <a class="link-dark text-decoration-none" href="{{ route('public.boutique') }}">Boutique</a>
-                <a class="link-dark text-decoration-none" href="{{ route('public.pourquoi-nous') }}">Pourquoi nous</a>
-                <a class="link-dark text-decoration-none" href="{{ route('public.temoignages') }}">Témoignages</a>
-                <a class="link-dark text-decoration-none" href="{{ route('public.contact') }}">Contact</a>
+                <a class="public-nav-link text-decoration-none" href="{{ url('/') }}">Accueil</a>
+                <a class="public-nav-link text-decoration-none" href="{{ route('public.boutique') }}" @if (request()->routeIs('public.boutique')) aria-current="page" @endif>Boutique</a>
+                <a class="public-nav-link text-decoration-none" href="{{ route('public.pourquoi-nous') }}" @if (request()->routeIs('public.pourquoi-nous')) aria-current="page" @endif>Pourquoi nous</a>
+                <a class="public-nav-link text-decoration-none" href="{{ route('public.temoignages') }}" @if (request()->routeIs('public.temoignages')) aria-current="page" @endif>Témoignages</a>
+                <a class="public-nav-link text-decoration-none" href="{{ route('public.contact') }}" @if (request()->routeIs('public.contact')) aria-current="page" @endif>Contact</a>
             </div>
 
             <div class="d-flex flex-wrap gap-2">

@@ -38,6 +38,7 @@ class RegistrationTest extends TestCase
             'password_confirmation' => 'password',
         ]);
 
+        $response->assertSessionHasNoErrors();
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', [
             'prenom' => 'Jane',

@@ -90,6 +90,6 @@ class DashboardControllerTest extends TestCase
 
         $response->assertOk()
             ->assertSee('<div x-show="open" x-transition id="clientQuickActions" class="mt-3">', false)
-            ->assertSee('<div class="d-flex flex-column gap-2">', false);
+            ->assertSee('<div class="d-flex flex-wrap gap-2">', false);
     }
 }

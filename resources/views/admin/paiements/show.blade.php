@@ -30,6 +30,12 @@
                     <span class="badge text-bg-secondary text-uppercase">{{ str_replace('_', ' ', $paiement->statut) }}</span>
                 </div>
 
+                @php
+                    $utilisateurClient = $paiement->commande?->client?->user;
+                    $nomClient = trim(($utilisateurClient?->prenom ?? '').' '.($utilisateurClient?->nom ?? ''));
+                    $utilisateurValidateur = $paiement->admin?->user;
+                    $nomValidateur = trim(($utilisateurValidateur?->prenom ?? '').' '.($utilisateurValidateur?->nom ?? ''));
+                @endphp
                 <dl class="row g-3 mb-0">
                     <div class="col-md-6">
                         <dt class="text-uppercase small text-secondary">Référence</dt>
@@ -38,6 +44,10 @@
                     <div class="col-md-6">
                         <dt class="text-uppercase small text-secondary">Commande</dt>
                         <dd class="mb-0">{{ optional($paiement->commande)->numero_commande ?? '?' }}</dd>
+                    </div>
+                    <div class="col-md-6">
+                        <dt class="text-uppercase small text-secondary">Client</dt>
+                        <dd class="mb-0">{{ $nomClient !== '' ? $nomClient : 'Client inconnu' }}</dd>
                     </div>
                     <div class="col-md-6">
                         <dt class="text-uppercase small text-secondary">Montant</dt>
@@ -53,7 +63,7 @@
                     </div>
                     <div class="col-md-6">
                         <dt class="text-uppercase small text-secondary">Validé par</dt>
-                        <dd class="mb-0">{{ optional($paiement->admin?->user)->name ?? '?' }}</dd>
+                        <dd class="mb-0">{{ $nomValidateur !== '' ? $nomValidateur : 'Non renseigné' }}</dd>
                     </div>
                 </dl>
 

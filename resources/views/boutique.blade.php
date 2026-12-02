@@ -6,16 +6,38 @@
 @section('content')
     <main class="container py-5">
         <section id="catalogue" aria-labelledby="catalogue-title">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+            <div class="public-page-intro d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
                 <div>
-                    <p class="small text-uppercase fw-semibold text-secondary mb-2">Zahira Nour</p>
+                    <p class="public-page-eyebrow mb-2">Le plaisir d’offrir</p>
                     <h1 id="catalogue-title" class="display-5 fw-semibold mb-2">Notre boutique</h1>
                     <p class="lead text-secondary mb-0">Découvrez notre sélection et trouvez le cadeau idéal.</p>
                 </div>
-                <p class="text-secondary mb-0">
+                <p class="public-page-count mb-0">
                     {{ $produits->total() }} {{ $produits->total() === 1 ? 'produit disponible' : 'produits disponibles' }}
                 </p>
             </div>
+
+            <aside class="public-order-notice d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4" aria-labelledby="public-order-notice-title">
+                <div>
+                    <p class="public-page-eyebrow mb-2">Commander en ligne</p>
+                    <h2 id="public-order-notice-title" class="h5 mb-2">Ce catalogue public permet de consulter les produits, pas de passer commande.</h2>
+                    <p class="text-secondary mb-0">
+                        Créez un compte pour commander ou connectez-vous si vous en avez déjà un.
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    @guest
+                        <a class="public-order-register btn btn-dark" href="{{ route('register') }}">Créer un compte</a>
+                        <a class="public-order-login btn btn-outline-dark" href="{{ route('login') }}">Se connecter</a>
+                    @else
+                        @if (auth()->user()->role === 'client')
+                            <a class="public-order-client-shop btn btn-dark" href="{{ route('client.boutique.index') }}">Commander depuis mon espace</a>
+                        @else
+                            <span class="small text-secondary">La commande est réservée aux comptes clients.</span>
+                        @endif
+                    @endguest
+                </div>
+            </aside>
 
             @if ($produits->isEmpty())
                 <div class="card border-0 shadow-sm text-center">
@@ -28,18 +50,18 @@
                 <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
                     @foreach ($produits as $produit)
                         <article class="col">
-                            <div class="card h-100 border-0 shadow-sm">
+                            <div class="card public-product-card h-100 border-0 shadow-sm">
                                 @if ($produit->photo)
-                                    <div class="ratio ratio-4x3 bg-white">
+                                    <div class="public-product-media ratio ratio-4x3 bg-white">
                                         <img
                                             src="{{ Storage::url($produit->photo) }}"
-                                            class="card-img-top object-fit-cover"
+                                            class="public-product-image card-img-top object-fit-cover"
                                             alt="{{ $produit->nom }}"
                                             loading="lazy"
                                         >
                                     </div>
                                 @else
-                                    <div class="ratio ratio-4x3 bg-body-secondary text-secondary">
+                                    <div class="public-product-media ratio ratio-4x3 bg-body-secondary text-secondary">
                                         <span class="d-flex align-items-center justify-content-center">Photo à venir</span>
                                     </div>
                                 @endif

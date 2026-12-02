@@ -28,6 +28,10 @@
             <div class="col-lg-8">
                 <div class="card shadow-sm border-0">
                     <div class="card-body p-4">
+                        @php
+                            $utilisateurClient = $commande->client?->user;
+                            $nomClient = trim(($utilisateurClient?->prenom ?? '').' '.($utilisateurClient?->nom ?? ''));
+                        @endphp
                         <div class="d-flex justify-content-between align-items-center mb-4">
                             <div>
                                 <p class="eyebrow mb-1">Commande</p>
@@ -40,7 +44,7 @@
                             <div class="col-md-6">
                                 <div class="bg-light p-3 rounded">
                                     <small class="text-muted d-block">Client</small>
-                                    <strong>{{ optional($commande->client?->user)->name ?? 'Client inconnu' }}</strong>
+                                    <strong>{{ $nomClient !== '' ? $nomClient : 'Client inconnu' }}</strong>
                                 </div>
                             </div>
                             <div class="col-md-6">

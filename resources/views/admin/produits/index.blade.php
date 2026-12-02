@@ -156,6 +156,12 @@
                                 <p class="text-muted">Ajoutez votre premier produit pour commencer la boutique.</p>
                             </div>
                         @endforelse
+
+                        @if ($produits->hasPages())
+                            <div class="border-top px-4 py-3">
+                                {{ $produits->links() }}
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>

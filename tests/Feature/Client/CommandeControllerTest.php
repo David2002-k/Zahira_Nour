@@ -34,7 +34,7 @@ class CommandeControllerTest extends TestCase
 
         $response->assertRedirect();
         $this->assertSame(
-            url('/_test/client/commandes/'.$commande->getKey()),
+            route('client.commandes.show', $commande),
             $response->headers->get('Location'),
         );
         $response->assertSessionMissing('panier');

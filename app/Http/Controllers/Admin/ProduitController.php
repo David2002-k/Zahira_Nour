@@ -22,7 +22,7 @@ class ProduitController extends Controller
         $produits = Produit::query()
             ->with('categorie')
             ->latest()
-            ->paginate(10);
+            ->paginate(4);
         $categories = Categorie::query()->orderBy('nom')->get();
 
         return view('admin.produits.index', compact('produits', 'categories'));
