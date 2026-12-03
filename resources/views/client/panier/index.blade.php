@@ -150,6 +150,26 @@
                                     @enderror
                                 </div>
                                 <div class="mb-3">
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="button" class="btn btn-outline-dark btn-sm" id="obtenir-position">
+                                            Utiliser ma position
+                                        </button>
+                                        <button type="button" class="btn btn-link btn-sm text-secondary p-0" id="retirer-position" hidden>
+                                            Retirer ma position
+                                        </button>
+                                    </div>
+                                    <p class="form-text mb-1">Facultatif : votre position aidera à faciliter la livraison. Votre navigateur vous demandera votre autorisation.</p>
+                                    <p id="statut-geolocalisation" class="small text-secondary mb-0" role="status" aria-live="polite"></p>
+                                    <input type="hidden" name="latitude_livraison" id="latitude_livraison" value="{{ old('latitude_livraison') }}">
+                                    <input type="hidden" name="longitude_livraison" id="longitude_livraison" value="{{ old('longitude_livraison') }}">
+                                    @error('latitude_livraison')
+                                        <div class="text-danger small">{{ $message }}</div>
+                                    @enderror
+                                    @error('longitude_livraison')
+                                        <div class="text-danger small">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="mb-3">
                                     <label for="telephone_livraison" class="form-label">Téléphone de livraison</label>
                                     <input
                                         type="tel"
@@ -172,5 +192,72 @@
             </div>
         @endif
     </main>
+    <script>
+        const locationButton = document.getElementById('obtenir-position');
+
+        if (locationButton) {
+            const latitudeInput = document.getElementById('latitude_livraison');
+            const longitudeInput = document.getElementById('longitude_livraison');
+            const removeLocationButton = document.getElementById('retirer-position');
+            const locationStatus = document.getElementById('statut-geolocalisation');
+            const confirmButton = locationButton.closest('form').querySelector('button[type="submit"]');
+
+            if (latitudeInput.value && longitudeInput.value) {
+                removeLocationButton.hidden = false;
+                locationStatus.textContent = 'Une position est prête à être envoyée avec votre commande.';
+            }
+
+            locationButton.addEventListener('click', () => {
+                if (window.isSecureContext === false) {
+                    locationStatus.textContent = 'La géolocalisation nécessite une connexion sécurisée. Vous pouvez saisir votre adresse manuellement.';
+                    return;
+                }
+
+                if (!navigator.geolocation) {
+                    locationStatus.textContent = 'La géolocalisation n’est pas disponible sur ce navigateur. Vous pouvez saisir votre adresse manuellement.';
+                    return;
+                }
+
+                latitudeInput.value = '';
+                longitudeInput.value = '';
+                removeLocationButton.hidden = true;
+                locationButton.disabled = true;
+                confirmButton.disabled = true;
+                locationStatus.textContent = 'Recherche de votre position…';
+
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        latitudeInput.value = position.coords.latitude.toFixed(7);
+                        longitudeInput.value = position.coords.longitude.toFixed(7);
+                        removeLocationButton.hidden = false;
+                        locationButton.disabled = false;
+                        confirmButton.disabled = false;
+                        locationStatus.textContent = 'Position ajoutée à votre commande.';
+                    },
+                    (error) => {
+                        const messages = {
+                            1: 'Autorisation refusée. Vous pouvez saisir votre adresse manuellement.',
+                            2: 'Votre position est indisponible. Vous pouvez saisir votre adresse manuellement.',
+                            3: 'La recherche de position a expiré. Réessayez ou saisissez votre adresse manuellement.',
+                        };
+
+                        latitudeInput.value = '';
+                        longitudeInput.value = '';
+                        locationButton.disabled = false;
+                        confirmButton.disabled = false;
+                        locationStatus.textContent = messages[error.code] ?? 'Impossible de récupérer votre position. Vous pouvez saisir votre adresse manuellement.';
+                    },
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+                );
+            });
+
+            removeLocationButton.addEventListener('click', () => {
+                latitudeInput.value = '';
+                longitudeInput.value = '';
+                removeLocationButton.hidden = true;
+                locationStatus.textContent = 'Position retirée. Votre adresse de livraison sera utilisée.';
+            });
+        }
+    </script>
 </body>
 </html>

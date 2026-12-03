@@ -46,6 +46,25 @@ class CommandeController extends Controller
         $validated = $request->validate([
             'adresse_livraison' => ['required', 'string', 'max:5000'],
             'telephone_livraison' => ['required', 'string', 'max:20'],
+            'latitude_livraison' => [
+                'nullable',
+                'required_with:longitude_livraison',
+                'numeric',
+                'between:-90,90',
+            ],
+            'longitude_livraison' => [
+                'nullable',
+                'required_with:latitude_livraison',
+                'numeric',
+                'between:-180,180',
+            ],
+        ], [
+            'latitude_livraison.required_with' => 'La latitude et la longitude doivent être fournies ensemble.',
+            'longitude_livraison.required_with' => 'La latitude et la longitude doivent être fournies ensemble.',
+            'latitude_livraison.numeric' => 'La latitude doit être un nombre.',
+            'longitude_livraison.numeric' => 'La longitude doit être un nombre.',
+            'latitude_livraison.between' => 'La latitude doit être comprise entre -90 et 90.',
+            'longitude_livraison.between' => 'La longitude doit être comprise entre -180 et 180.',
         ]);
         $panier = $request->session()->get('panier', []);
 
@@ -95,6 +114,8 @@ class CommandeController extends Controller
                 'montant_total' => number_format($montantTotalEnCentimes / 100, 2, '.', ''),
                 'adresse_livraison' => $validated['adresse_livraison'],
                 'telephone_livraison' => $validated['telephone_livraison'],
+                'latitude_livraison' => $validated['latitude_livraison'] ?? null,
+                'longitude_livraison' => $validated['longitude_livraison'] ?? null,
                 'date_commande' => now(),
             ]);
 

@@ -36,10 +36,28 @@ class CommandeControllerTest extends TestCase
         $response
             ->assertOk()
             ->assertSee('Aminata Diallo')
-            ->assertDontSee('Client inconnu');
+            ->assertDontSee('Client inconnu')
+            ->assertSee('Aucune position fournie.')
+            ->assertDontSee('Ouvrir dans Google Maps');
     }
 
-    private function createCommande(): Commande
+    public function test_admin_command_details_link_to_the_delivery_location_when_available(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $commande = $this->createCommande('12.3456789', '-1.2345678');
+
+        $response = $this->actingAs($admin)->get(route('admin.commandes.show', $commande));
+
+        $response
+            ->assertOk()
+            ->assertSee('Ouvrir dans Google Maps')
+            ->assertSee(
+                'href="https://www.google.com/maps/search/?api=1&amp;query=12.3456789%2C-1.2345678"',
+                false,
+            );
+    }
+
+    private function createCommande(?string $latitude = null, ?string $longitude = null): Commande
     {
         $user = User::factory()->create([
             'prenom' => 'Aminata',
@@ -52,6 +70,8 @@ class CommandeControllerTest extends TestCase
             'montant_total' => '2500.00',
             'adresse_livraison' => '1 rue du Test',
             'telephone_livraison' => '0102030405',
+            'latitude_livraison' => $latitude,
+            'longitude_livraison' => $longitude,
         ]);
     }
 }

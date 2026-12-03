@@ -69,6 +69,19 @@
                                 <div class="bg-light p-3 rounded">
                                     <small class="text-muted d-block">Adresse</small>
                                     <strong>{{ $commande->adresse_livraison }}</strong>
+                                    <div class="mt-2">
+                                        <small class="text-muted d-block">Position de livraison</small>
+                                        @if ($commande->latitude_livraison !== null && $commande->longitude_livraison !== null)
+                                            <a
+                                                href="https://www.google.com/maps/search/?api=1&amp;query={{ urlencode($commande->latitude_livraison.','.$commande->longitude_livraison) }}"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >Ouvrir dans Google Maps</a>
+                                            <div class="small text-muted">{{ $commande->latitude_livraison }}, {{ $commande->longitude_livraison }}</div>
+                                        @else
+                                            <span class="small text-muted">Aucune position fournie.</span>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
                         </div>

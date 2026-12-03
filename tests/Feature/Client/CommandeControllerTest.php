@@ -40,6 +40,8 @@ class CommandeControllerTest extends TestCase
         $response->assertSessionMissing('panier');
         $this->assertSame($client->getKey(), $commande->client_id);
         $this->assertSame('20.00', $commande->montant_total);
+        $this->assertNull($commande->latitude_livraison);
+        $this->assertNull($commande->longitude_livraison);
         $this->assertDatabaseHas('ligne_commandes', [
             'commande_id' => $commande->getKey(),
             'produit_id' => $produit->getKey(),
@@ -52,6 +54,115 @@ class CommandeControllerTest extends TestCase
             'stock' => 1,
             'statut' => 'disponible',
         ]);
+    }
+
+    public function test_checkout_saves_a_valid_delivery_location(): void
+    {
+        $this->registerControllerRoutes();
+        $user = User::factory()->create();
+        Client::create(['user_id' => $user->getKey()]);
+        $produit = $this->createProduit(stock: 1);
+
+        $response = $this->actingAs($user)
+            ->withSession(['panier' => [$produit->getKey() => 1]])
+            ->post('/_test/client/commandes', [
+                'adresse_livraison' => '1 rue du Test',
+                'telephone_livraison' => '0102030405',
+                'latitude_livraison' => '12.3456789',
+                'longitude_livraison' => '-1.2345678',
+            ]);
+
+        $commande = Commande::query()->sole();
+
+        $response->assertRedirect(route('client.commandes.show', $commande));
+        $this->assertSame('12.3456789', $commande->latitude_livraison);
+        $this->assertSame('-1.2345678', $commande->longitude_livraison);
+    }
+
+    public function test_checkout_form_offers_optional_geolocation_before_confirmation(): void
+    {
+        $user = User::factory()->create();
+        $produit = $this->createProduit(stock: 1);
+
+        $response = $this->actingAs($user)
+            ->withSession(['panier' => [$produit->getKey() => 1]])
+            ->get(route('client.panier.index'));
+
+        $response
+            ->assertOk()
+            ->assertSee('Utiliser ma position')
+            ->assertSee('name="latitude_livraison"', false)
+            ->assertSee('name="longitude_livraison"', false);
+    }
+
+    public function test_checkout_rejects_a_partial_delivery_location(): void
+    {
+        $this->registerControllerRoutes();
+        $user = User::factory()->create();
+        Client::create(['user_id' => $user->getKey()]);
+        $produit = $this->createProduit(stock: 1);
+
+        $response = $this->actingAs($user)
+            ->withSession(['panier' => [$produit->getKey() => 1]])
+            ->post('/_test/client/commandes', [
+                'adresse_livraison' => '1 rue du Test',
+                'telephone_livraison' => '0102030405',
+                'latitude_livraison' => '12.3456789',
+            ]);
+
+        $response->assertSessionHasErrors([
+            'longitude_livraison' => 'La latitude et la longitude doivent être fournies ensemble.',
+        ]);
+        $this->assertDatabaseCount('commandes', 0);
+        $response->assertSessionHas('panier', [$produit->getKey() => 1]);
+    }
+
+    public function test_checkout_rejects_non_numeric_delivery_coordinates(): void
+    {
+        $this->registerControllerRoutes();
+        $user = User::factory()->create();
+        Client::create(['user_id' => $user->getKey()]);
+        $produit = $this->createProduit(stock: 1);
+
+        $response = $this->actingAs($user)
+            ->withSession(['panier' => [$produit->getKey() => 1]])
+            ->post('/_test/client/commandes', [
+                'adresse_livraison' => '1 rue du Test',
+                'telephone_livraison' => '0102030405',
+                'latitude_livraison' => 'nord',
+                'longitude_livraison' => 'ouest',
+            ]);
+
+        $response->assertSessionHasErrors([
+            'latitude_livraison' => 'La latitude doit être un nombre.',
+            'longitude_livraison' => 'La longitude doit être un nombre.',
+        ]);
+        $this->assertDatabaseCount('commandes', 0);
+        $response->assertSessionHas('panier', [$produit->getKey() => 1]);
+    }
+
+    public function test_checkout_rejects_coordinates_outside_geographic_bounds(): void
+    {
+        $this->registerControllerRoutes();
+        $user = User::factory()->create();
+        Client::create(['user_id' => $user->getKey()]);
+        $produit = $this->createProduit(stock: 1);
+
+        $response = $this->actingAs($user)
+            ->withSession(['panier' => [$produit->getKey() => 1]])
+            ->post('/_test/client/commandes', [
+                'adresse_livraison' => '1 rue du Test',
+                'telephone_livraison' => '0102030405',
+                'latitude_livraison' => '91',
+                'longitude_livraison' => '181',
+            ]);
+
+        $response->assertSessionHasErrors([
+            'latitude_livraison' => 'La latitude doit être comprise entre -90 et 90.',
+            'longitude_livraison' => 'La longitude doit être comprise entre -180 et 180.',
+        ]);
+        $this->assertDatabaseCount('commandes', 0);
+        $response->assertSessionHas('panier', [$produit->getKey() => 1]);
     }
 
     public function test_checkout_rejects_insufficient_stock_and_keeps_the_cart(): void
