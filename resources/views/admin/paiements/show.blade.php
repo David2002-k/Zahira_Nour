@@ -69,7 +69,7 @@
 
                 @if ($paiement->fichier_recu)
                     <div class="mt-4">
-                        <a href="{{ Storage::url($paiement->fichier_recu) }}" target="_blank" class="btn btn-dark">Voir le reçu</a>
+                        <a href="{{ route('admin.paiements.receipt', $paiement) }}" class="btn btn-dark">Télécharger le reçu</a>
                     </div>
                 @endif
             </div>

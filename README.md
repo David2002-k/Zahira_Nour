@@ -69,7 +69,7 @@ Dans `.env`, configurez les valeurs locales suivantes. Remplacez les exemples de
 ```dotenv
 APP_NAME="Zahira-Nour"
 APP_ENV=local
-APP_DEBUG=true
+APP_DEBUG=false
 APP_URL=http://localhost:8000
 APP_KEY=
 
@@ -88,7 +88,7 @@ SESSION_DRIVER=file
 |---|---|
 | `APP_NAME` | Nom de l'application, par exemple `Zahira-Nour`. |
 | `APP_ENV` | Utilisez `local` pour le développement. |
-| `APP_DEBUG` | `true` uniquement en local ; toujours `false` en production. |
+| `APP_DEBUG` | Le modèle est désactivé par défaut. Activez `true` uniquement pour un besoin de diagnostic local ; gardez toujours `false` en production. |
 | `APP_URL` | Adresse locale de l'application, `http://localhost:8000`. |
 | `APP_KEY` | Clé Laravel à générer après le démarrage des conteneurs ; voir [Initialiser Laravel](#initialiser-laravel). |
 | `DB_CONNECTION` | `mysql`. |
@@ -99,6 +99,7 @@ SESSION_DRIVER=file
 | `DB_PASSWORD` | Mot de passe local utilisé par l'application et le service MySQL. |
 | `DB_ROOT_PASSWORD` | Mot de passe root local utilisé à l'initialisation du service MySQL. |
 | `SESSION_DRIVER` | Utilisez `file` pour cette configuration : le dépôt ne contient pas de migration créant la table `sessions`. |
+| `SESSION_SECURE_COOKIE` | En production, Laravel active le cookie sécurisé par défaut lorsque `APP_ENV=production`. En local HTTP, laissez la variable vide ou explicitement à `false`. |
 
 Compose transmet les variables de `.env` aux conteneurs et définit aussi les paramètres de connexion MySQL de l'application. Les identifiants doivent rester cohérents avec ceux utilisés par le service `db`. `DB_ROOT_PASSWORD` sert à Compose/MySQL, pas à la connexion normale de Laravel.
 
@@ -119,6 +120,8 @@ Les services définis dans `compose.yaml` sont :
 | `app` | Application Laravel et serveur HTTP, accessible sur le port `8000`. L'image inclut PHP, Composer et Node.js. |
 | `db` | Base de données MySQL 8.4. Le port `3306` est exposé sur l'hôte en `127.0.0.1:3308`. Les données sont conservées dans le volume `zahira_mysql_data`. |
 | `phpmyadmin` | Interface d'administration de MySQL, accessible sur le port `8081`. Elle se connecte au service `db` sur le réseau Docker. |
+
+Cette configuration Compose et le serveur `php artisan serve` sont prévus pour le développement local : l'application est liée à `127.0.0.1`. Ne déployez pas ce service directement sur Internet. Aucun serveur web de production, terminaison TLS ou configuration de certificats n'est fourni par ce dépôt.
 
 Vérifiez l'état des services :
 
@@ -183,7 +186,7 @@ Un `DatabaseSeeder` est présent. Sur une base neuve, il est possible d'applique
 docker compose exec app php artisan migrate --seed
 ```
 
-Le seeder crée un utilisateur client de développement `test@example.com` avec le mot de passe `password`. Ces identifiants sont réservés au développement local. Aucun compte administrateur n'est créé par le seeder. N'utilisez pas ces données en production. Le seeder utilise une adresse fixe ; évitez de le relancer sur une base où cette adresse existe déjà.
+Le seeder crée un utilisateur client de développement `test@example.com` avec le mot de passe `password`. Ces identifiants sont réservés au développement local. Aucun compte administrateur n'est créé par le seeder. Le seeder ne s'exécute que lorsque `APP_ENV` vaut `local` ou `testing` et refuse tout autre environnement, y compris avec `--force`. Il utilise une adresse fixe ; évitez de le relancer sur une base où cette adresse existe déjà.
 
 Le lien `public/storage` est créé lors de la construction de l'image par le Dockerfile. Si ce lien est absent, recréez-le avec :
 

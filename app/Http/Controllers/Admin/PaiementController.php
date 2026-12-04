@@ -9,10 +9,12 @@ use App\Models\Paiement;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class PaiementController extends Controller
 {
@@ -31,6 +33,15 @@ class PaiementController extends Controller
         $paiement->load(['commande.client.user', 'commande.lignesCommande.produit', 'admin.user']);
 
         return view('admin.paiements.show', compact('paiement'));
+    }
+
+    public function downloadReceipt(Paiement $paiement): Response
+    {
+        $path = $paiement->fichier_recu;
+
+        abort_unless(is_string($path) && $path !== '' && Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->download($path);
     }
 
     public function store(Request $request, Commande $commande): RedirectResponse

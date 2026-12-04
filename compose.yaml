@@ -9,7 +9,7 @@ services:
     volumes:
       - ./storage:/var/www/html/storage
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -76,7 +76,7 @@ services:
       retries: 10
 
   phpmyadmin:
-    image: phpmyadmin:latest
+    image: phpmyadmin:5.2.3
     container_name: zahira_phpmyadmin
     restart: unless-stopped
     ports:

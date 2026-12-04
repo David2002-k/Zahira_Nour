@@ -10,6 +10,7 @@ use App\Models\Paiement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PaiementControllerTest extends TestCase
@@ -125,6 +126,7 @@ class PaiementControllerTest extends TestCase
             'mode_paiement' => 'especes',
             'date_paiement' => now(),
             'statut' => 'confirme',
+            'fichier_recu' => 'recus/PAY-NAMES-001.pdf',
         ]);
 
         $response = $this->actingAs($adminUser)->get(route('admin.paiements.show', $paiement));
@@ -134,7 +136,31 @@ class PaiementControllerTest extends TestCase
             ->assertSee('Aminata Diallo')
             ->assertSee('Validé par')
             ->assertSee('Mariam Admin')
+            ->assertSee(route('admin.paiements.receipt', $paiement))
             ->assertDontSee('Client inconnu');
+    }
+
+    public function test_admin_payment_details_escape_customer_names(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $commande = $this->createCommande(clientAttributes: [
+            'prenom' => '<script>alert(1)</script>',
+            'nom' => 'Client',
+        ]);
+        $paiement = $commande->paiements()->create([
+            'reference_paiement' => 'PAY-XSS-001',
+            'montant_paye' => $commande->montant_total,
+            'mode_paiement' => 'especes',
+            'date_paiement' => now(),
+            'statut' => 'confirme',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.paiements.show', $paiement));
+
+        $response
+            ->assertOk()
+            ->assertSee('<script>alert(1)</script> Client')
+            ->assertDontSee('<script>alert(1)</script> Client', false);
     }
 
     public function test_admin_payment_details_explain_when_validator_is_missing(): void
@@ -154,6 +180,81 @@ class PaiementControllerTest extends TestCase
         $response
             ->assertOk()
             ->assertSee('Non renseigné');
+    }
+
+    public function test_admin_can_download_a_receipt_from_private_storage(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $commande = $this->createCommande();
+        $paiement = $commande->paiements()->create([
+            'reference_paiement' => 'PAY-PRIVATE-001',
+            'montant_paye' => $commande->montant_total,
+            'mode_paiement' => 'especes',
+            'date_paiement' => now(),
+            'statut' => 'confirme',
+            'fichier_recu' => 'recus/recu-prive.pdf',
+        ]);
+        Storage::disk('local')->put('recus/recu-prive.pdf', '%PDF-1.4 test receipt');
+
+        $response = $this->actingAs($admin)->get(route('admin.paiements.receipt', $paiement));
+
+        $response->assertDownload('recu-prive.pdf');
+    }
+
+    public function test_admin_receipt_download_returns_not_found_when_file_is_missing(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $commande = $this->createCommande();
+        $paiement = $commande->paiements()->create([
+            'reference_paiement' => 'PAY-MISSING-001',
+            'montant_paye' => $commande->montant_total,
+            'mode_paiement' => 'especes',
+            'date_paiement' => now(),
+            'statut' => 'confirme',
+            'fichier_recu' => 'recus/absent.pdf',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.paiements.receipt', $paiement))
+            ->assertNotFound();
+    }
+
+    public function test_client_cannot_download_an_admin_receipt(): void
+    {
+        Storage::fake('local');
+        $client = User::factory()->create(['role' => 'client']);
+        $commande = $this->createCommande();
+        $paiement = $commande->paiements()->create([
+            'reference_paiement' => 'PAY-ADMIN-ONLY-001',
+            'montant_paye' => $commande->montant_total,
+            'mode_paiement' => 'especes',
+            'date_paiement' => now(),
+            'statut' => 'confirme',
+            'fichier_recu' => 'recus/admin-only.pdf',
+        ]);
+        Storage::disk('local')->put('recus/admin-only.pdf', '%PDF-1.4 private receipt');
+
+        $this->actingAs($client)
+            ->get(route('admin.paiements.receipt', $paiement))
+            ->assertForbidden();
+    }
+
+    public function test_guest_is_redirected_from_admin_receipt_download(): void
+    {
+        $commande = $this->createCommande();
+        $paiement = $commande->paiements()->create([
+            'reference_paiement' => 'PAY-GUEST-001',
+            'montant_paye' => $commande->montant_total,
+            'mode_paiement' => 'especes',
+            'date_paiement' => now(),
+            'statut' => 'confirme',
+            'fichier_recu' => 'recus/guest.pdf',
+        ]);
+
+        $this->get(route('admin.paiements.receipt', $paiement))
+            ->assertRedirect(route('login'));
     }
 
     private function registerControllerRoutes(): void

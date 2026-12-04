@@ -1,0 +1,9 @@
+Limites et contrôles non réalisés
+
+- Aucun environnement de production, serveur web ou certificat TLS disponible; headers, permissions système, reverse proxy et exposition réelle non vérifiés.
+- MySQL Docker et privilèges des comptes non inspectés; aucun conteneur démarré ou image tirée.
+- Aucun reçu métier réel n’a été produit ou consulté; la route admin sert le disque local privé.
+- Les tests upload utilisent des fichiers synthétiques et Storage::fake; ils ne prouvent pas les permissions d’un serveur de production.
+- L’échappement XSS a un test ciblé sur le nom client; les autres champs libres et un navigateur réel ne sont pas couverts de bout en bout.
+- Aucun tri/recherche SQL dynamique n’a été identifié dans les contrôleurs examinés; un payload historique de coordonnées a été rejeté par validation.
+- Aucun scan exhaustif de l’historique Git ou inspection du .env local n’a été effectué dans cette phase.

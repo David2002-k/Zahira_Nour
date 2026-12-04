@@ -153,6 +153,9 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/paiements/{paiement}', [AdminPaiementController::class, 'show'])
             ->name('paiements.show');
 
+        Route::get('/paiements/{paiement}/recu', [AdminPaiementController::class, 'downloadReceipt'])
+            ->name('paiements.receipt');
+
         Route::post('/commandes/{commande}/paiement', [AdminPaiementController::class, 'store'])
             ->name('paiements.store');
 

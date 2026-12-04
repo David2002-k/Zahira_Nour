@@ -1,0 +1,17 @@
+Validation finale — 4 décembre 2026
+
+Environnement : PHP 8.4.15, Laravel 13.45.0; PHPUnit configuré avec SQLite :memory: (phpunit.xml).
+
+php artisan test --compact
+Résultat : 118 tests réussis, 473 assertions, exit code 0.
+
+Suites ciblées :
+- tests/Feature/DatabaseSeederTest.php : 3 tests, 5 assertions, réussi.
+- tests/Feature/Admin/PaiementControllerTest.php : 11 tests, 37 assertions, réussi.
+- tests/Feature/Admin/ProduitControllerTest.php : 11 tests, 54 assertions, réussi.
+
+php artisan route:list --path=admin/paiements --except-vendor : route admin.paiements.receipt présente.
+php vendor/bin/pint --dirty --format agent : réussi.
+git diff --check : réussi.
+Audits précédents : Composer sans avis; npm audit et npm audit --omit=dev à 0 vulnérabilité.
+Docker/MySQL : aucun conteneur ou base manipulé; configuration Compose vérifiée sans démarrer de service.
